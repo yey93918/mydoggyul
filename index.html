@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>쉿! 귤 까는 크리스마스 밤</title>
-<meta name="description" content="크리스마스 밤 아늑한 방에서 잠든 강아지 몰래 귤을 까먹는 캐주얼 잠입 게임. 버튼을 꾹 눌러 귤을 까고 먹으며, 강아지가 킁킁대다 눈을 뜨거나 방을 돌아다닐 때는 데시벨을 낮게 유지해야 한다. 성별, 닉네임, 강아지 이름과 비숑·푸들·시바 중 한 마리를 고르고 시작하며, 단계마다 귤 개수가 늘어나고 랭킹과 랭킹 이미지 저장, 링크 공유가 있다.">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<meta name="description" content="크리스마스 밤 아늑한 방에서 잠든 강아지 몰래 귤을 까먹는 캐주얼 잠입 게임. 버튼을 꾹 눌러 귤을 까고 먹으며, 강아지가 킁킁대다 눈을 뜨거나 방을 돌아다닐 때는 데시벨을 낮게 유지해야 한다. 성별, 닉네임, 강아지 이름과 비숑·푸들·시바 중 한 마리를 고르고 시작하며, 단계마다 귤 개수가 늘어나고 판마다 쌓이는 내 기록과 기록 이미지 저장, 링크 공유가 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -94,7 +92,7 @@ input[type=text]{width:100%;font:16px "Gowun Dodum",sans-serif;padding:12px 14px
   <p class="err" id="err"></p>
   <div class="cta">
     <button class="btn main" id="startBtn">게임 시작</button>
-    <button class="btn" id="rankBtn1">랭킹 보기</button>
+    <button class="btn" id="rankBtn1">내 기록 보기</button>
     <button class="btn grn" id="shareBtn1">게임 링크 복사</button>
   </div>
 </section>
@@ -512,7 +510,7 @@ function caught(){
   D.state='caught';$('#player').classList.add('oops');sfx.bark();
   const sc=G.score,newBest=sc>best;if(newBest){best=sc;store.set('gyul_best_pts',best)}hud();
   submitScore(sc,G.stage,G.total);
-  setTimeout(()=>showOv(`<h2>들켰다!</h2><p>귤 세 조각을 다 나눠줬는데도 ${esc(cfg.dogName)}${ga(cfg.dogName)} 초롱초롱 쳐다봐요. 오늘 귤 파티는 여기까지!</p><p class="big">${sc.toLocaleString()}점${newBest?' · 최고 기록!':''}</p><p>귤 ${G.total}개 · ${G.stage}단계 · ${fmt(G.tg)}</p><div class="row"><button class="btn main" data-a="retry">다시 하기</button><button class="btn" data-a="rank">랭킹</button><button class="btn grn" data-a="share">기록 공유</button><button class="btn" data-a="home">처음으로</button></div>`),700);
+  setTimeout(()=>showOv(`<h2>들켰다!</h2><p>귤 세 조각을 다 나눠줬는데도 ${esc(cfg.dogName)}${ga(cfg.dogName)} 초롱초롱 쳐다봐요. 오늘 귤 파티는 여기까지!</p><p class="big">${sc.toLocaleString()}점${newBest?' · 최고 기록!':''}</p><p>귤 ${G.total}개 · ${G.stage}단계 · ${fmt(G.tg)}</p><div class="row"><button class="btn main" data-a="retry">다시 하기</button><button class="btn" data-a="rank">내 기록</button><button class="btn grn" data-a="share">기록 공유</button><button class="btn" data-a="home">처음으로</button></div>`),700);
 }
 function yum(){const el=document.createElementNS('http://www.w3.org/2000/svg','text');const n=(yum.i=(yum.i||0)+1);el.setAttribute('x',(D.x+(n%2?-56:-46)+rand(-4,4)).toFixed(0));el.setAttribute('y',(D.y+(n%2?-30:-66)+rand(-4,4)).toFixed(0));el.setAttribute('text-anchor','middle');el.setAttribute('font-family','Jua,sans-serif');el.setAttribute('font-size',n%3?20:24);el.setAttribute('fill','#fff1dc');el.setAttribute('stroke','#5a2a14');el.setAttribute('stroke-width','3');el.setAttribute('paint-order','stroke');el.setAttribute('class','pop');el.textContent=n%3?'냠':'냠냠';$('#pops').appendChild(el);setTimeout(()=>el.remove(),1200)}
 function giveSeg(){const o=G.or;if(o&&o.phase==='eat'&&o.seg>1){o.seg--;drawOrange()}}
@@ -636,44 +634,28 @@ $('#startBtn').addEventListener('click',()=>{
 });
 
 /* ---------- 랭킹 ---------- */
-/* ===== 공유 랭킹 설정 =====
-   Firebase 콘솔에서 받은 설정을 아래 null 자리에 붙여넣으세요.
-   예) const FIREBASE_CONFIG={apiKey:"...",authDomain:"...",projectId:"...",storageBucket:"...",messagingSenderId:"...",appId:"..."};
-   null 그대로 두면 랭킹은 각자 기기에만 저장돼요. */
-const FIREBASE_CONFIG=null;
-let DB=null,UID=store.get('gyul_uid',null);
-if(!UID){UID='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);store.set('gyul_uid',UID)}
-try{if(FIREBASE_CONFIG&&window.firebase){firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore()}}catch(e){DB=null}
-function localRank(){return store.get('gyul_rank2',[])}
+let DB=null,UID=null,lastAt=0;
+function localRank(){return store.get('gyul_hist',[])}
 async function submitScore(score,stage,gyul){
   const row={nick:cfg.nick.slice(0,10),dogName:cfg.dogName.slice(0,8),breed:cfg.breed,g:cfg.g,score,stage,gyul,at:Date.now()};
-  const L=localRank();const i=L.findIndex(r=>r.nick===row.nick);
-  if(i<0)L.push(row);else if(score>L[i].score)L[i]=row;
-  L.sort((a,b)=>b.score-a.score||a.at-b.at);store.set('gyul_rank2',L.slice(0,30));
-  if(!DB||!UID)return;
-  try{const ref=DB.doc('scores/'+UID);const s=await ref.get();const prev=s.exists?(s.data().score|0):-1;if(score>prev)await ref.set(row)}catch(e){}
+  lastAt=row.at;const L=localRank();L.push(row);
+  L.sort((a,b)=>b.score-a.score||b.at-a.at);store.set('gyul_hist',L.slice(0,200));
 }
-async function fetchRank(){
-  if(DB){try{
-    const q=DB.collection('scores').orderBy('score','desc').limit(50);
-    const snap=await Promise.race([q.get(),new Promise((_,r)=>setTimeout(()=>r(0),10000))]);
-    return{shared:true,rows:snap.docs.map(d=>{const v=d.data();return{nick:String(v.nick||'익명').slice(0,10),dogName:String(v.dogName||'').slice(0,8),breed:BREEDS[v.breed]?v.breed:'bichon',g:v.g==='m'?'m':'f',score:Number(v.score)||0,gyul:Number(v.gyul)||0,stage:Number(v.stage)||1,at:Number(v.at)||0,me:d.id===UID}}).sort((a,b)=>b.score-a.score||a.at-b.at)}
-  }catch(e){}}
-  return{shared:false,rows:localRank().map(r=>({...r,me:r.nick===cfg.nick}))};
-}
+async function fetchRank(){return{shared:false,rows:localRank().map(r=>({...r,me:r.at===lastAt})).sort((a,b)=>b.score-a.score||b.at-a.at)}}
+const dt=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 let lastRank=null;
 async function openRank(){
-  openModal('랭킹','<p class="note">불러오는 중…</p>','');
+  openModal('내 기록','<p class="note">불러오는 중…</p>','');
   const R=await fetchRank();lastRank=R;
-  const li=R.rows.length?R.rows.map((r,i)=>`<li class="${r.me?'me':''}"><span class="n">${i+1}</span><svg class="av" viewBox="-46 -86 100 92" aria-hidden="true">${avatarG(r.g,r.breed)}</svg><span><b>${esc(r.nick)}</b><small>${esc(r.dogName)} · ${BREEDS[r.breed].name}</small></span><span class="s">${(r.score||0).toLocaleString()}점<small>귤 ${r.gyul||0}개 · ${r.stage}단계</small></span></li>`).join(''):'<li><span></span><span></span><span>아직 기록이 없어요. 첫 번째 귤도둑이 되어 보세요!</span><span></span></li>';
-  openModal('랭킹',`<p class="note">${R.shared?'이 게임 링크로 함께 플레이한 사람들의 기록이에요. 사람마다 최고 기록 하나만 올라가요.':'이 기기에 저장된 기록이에요.'}</p><ol class="rk">${li}</ol>`,
-   `<button class="btn grn" data-m="copyRank">랭킹 공유 (복사)</button><button class="btn main" data-m="img" style="font-size:18px">이미지로 저장</button><button class="btn" data-m="copyGame">게임 링크 복사</button>`);
+  const li=R.rows.length?R.rows.map((r,i)=>`<li class="${r.me?'me':''}"><span class="n">${i+1}</span><svg class="av" viewBox="-46 -86 100 92" aria-hidden="true">${avatarG(r.g,r.breed)}</svg><span><b>${esc(r.nick)}</b><small>${esc(r.dogName)} · ${dt(r.at)}</small></span><span class="s">${(r.score||0).toLocaleString()}점<small>귤 ${r.gyul||0}개 · ${r.stage}단계</small></span></li>`).join(''):'<li><span></span><span></span><span>아직 기록이 없어요. 한 판 해볼까요?</span><span></span></li>';
+  openModal('내 기록',`<p class="note">한 판 할 때마다 기록이 쌓여요. 점수 높은 순서예요. (이 기기에만 저장돼요)</p><ol class="rk">${li}</ol>`,
+   `<button class="btn grn" data-m="copyRank">기록 공유 (복사)</button><button class="btn main" data-m="img" style="font-size:18px">이미지로 저장</button><button class="btn" data-m="copyGame">게임 링크 복사</button>`);
 }
 function openModal(t,b,f){$('#mTitle').textContent=t;$('#mBody').innerHTML=b;$('#mFoot').innerHTML=f;$('#modal').classList.remove('hide');G.holding=false}
 function closeModal(){$('#modal').classList.add('hide')}
 $('#mClose').addEventListener('click',closeModal);
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
-  if(m==='copyRank')copyText(rankMsg(),'랭킹과 게임 링크를 복사했어요');
+  if(m==='copyRank')copyText(rankMsg(),'내 기록과 게임 링크를 복사했어요');
   if(m==='copyGame')copyText(shareMsg(),'게임 링크를 복사했어요');
   if(m==='img')makeImage();
   if(m==='save')saveImage();
@@ -686,11 +668,11 @@ $('#shareBtn1').addEventListener('click',()=>copyText(shareMsg(),'게임 링크�
 /* ---------- 공유 ---------- */
 function link(){return GAME_URL||location.href}
 function shareMsg(){const b=Math.max(best,G.score);return `🍊 강아지 몰래 귤 까먹기 - 쉿! 귤 까는 크리스마스 밤\n${b?`나는 ${cfg.dogName||'우리 강아지'} 몰래 귤 까먹고 ${b.toLocaleString()}점 받았어! 너도 도전해 봐`:'우리 강아지 몰래 귤 몇 개나 먹을 수 있을까?'}\n${link()}`}
-function rankMsg(){const rows=(lastRank&&lastRank.rows||[]).slice(0,10);return `🎄 귤 몰래 까먹기 랭킹\n`+rows.map((r,i)=>`${i+1}. ${r.nick} (${r.dogName}) ${(r.score||0).toLocaleString()}점 · 귤 ${r.gyul||0}개`).join('\n')+`\n\n도전하기 → ${link()}`}
+function rankMsg(){const rows=(lastRank&&lastRank.rows||[]).slice(0,10);return `🎄 귤 몰래 까먹기 - ${cfg.nick||'나'}의 기록\n`+rows.map((r,i)=>`${i+1}. ${r.nick} (${r.dogName}) ${(r.score||0).toLocaleString()}점 · 귤 ${r.gyul||0}개`).join('\n')+`\n\n도전하기 → ${link()}`}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('hide');clearTimeout(toast.k);toast.k=setTimeout(()=>el.classList.add('hide'),2200)}
 async function copyText(t,ok){
   try{await navigator.clipboard.writeText(t);toast(ok)}
-  catch(e){openModal('복사하기',`<p class="note">자동 복사가 막혀 있어요. 아래 글을 길게 눌러 복사해 주세요.</p><textarea id="copyBox" readonly></textarea>`,'<button class="btn" data-m="back">랭킹으로</button>');const c=$('#copyBox');c.value=t;c.focus();c.select()}
+  catch(e){openModal('복사하기',`<p class="note">자동 복사가 막혀 있어요. 아래 글을 길게 눌러 복사해 주세요.</p><textarea id="copyBox" readonly></textarea>`,'<button class="btn" data-m="back">돌아가기</button>');const c=$('#copyBox');c.value=t;c.focus();c.select()}
 }
 
 /* ---------- 랭킹 이미지 ---------- */
@@ -700,7 +682,7 @@ async function makeImage(){
   const me=(lastRank&&lastRank.rows||[]).findIndex(r=>r.me);
   const F='Jua,Apple SD Gothic Neo,Malgun Gothic,sans-serif';
   let bok='';for(let i=0;i<22;i++)bok+=`<circle cx="${(i*197)%1080}" cy="${80+(i*131)%700}" r="${14+(i*7)%30}" fill="${['#ffd166','#ff8a5c','#9fe0b0','#ffe6a8'][i%4]}" opacity="${.12+(i%4)*.06}"/>`;
-  const list=rows.map((r,i)=>`<text x="150" y="${1062+i*48}" font-family="${F}" font-size="34" fill="${i===0?'#ffd166':'#fff4e6'}">${i+1}</text><g transform="translate(232,${1068+i*48}) scale(.44)">${avatarG(r.g,r.breed)}</g><text x="270" y="${1062+i*48}" font-family="${F}" font-size="32" fill="#fff4e6">${esc(r.nick)} · ${esc(r.dogName)}</text><text x="930" y="${1062+i*48}" text-anchor="end" font-family="${F}" font-size="32" fill="#ffb35c">${(r.score||0).toLocaleString()}점</text>`).join('')||`<text x="540" y="1110" text-anchor="middle" font-family="${F}" font-size="32" fill="#fff4e6">아직 기록이 없어요</text>`;
+  const list=rows.map((r,i)=>`<text x="150" y="${1062+i*48}" font-family="${F}" font-size="34" fill="${i===0?'#ffd166':'#fff4e6'}">${i+1}</text><g transform="translate(232,${1068+i*48}) scale(.44)">${avatarG(r.g,r.breed)}</g><text x="270" y="${1062+i*48}" font-family="${F}" font-size="32" fill="#fff4e6">${dt(r.at)} · ${esc(r.dogName)}</text><text x="930" y="${1062+i*48}" text-anchor="end" font-family="${F}" font-size="32" fill="#ffb35c">${(r.score||0).toLocaleString()}점</text>`).join('')||`<text x="540" y="1110" text-anchor="middle" font-family="${F}" font-size="32" fill="#fff4e6">아직 기록이 없어요</text>`;
   let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><defs>
   <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d4e"/><stop offset=".6" stop-color="#6b2e38"/><stop offset="1" stop-color="#3b1d22"/></linearGradient>
   <radialGradient id="gTree"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".35"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient>
@@ -716,20 +698,20 @@ async function makeImage(){
   <text x="540" y="140" text-anchor="middle" font-family="${F}" font-size="76" fill="#fff4e6">Merry Christmas</text>
   <text x="540" y="214" text-anchor="middle" font-family="${F}" font-size="44" fill="#ffb35c">${esc(cfg.nick||'나')} &amp; ${esc(cfg.dogName||'우리 강아지')}</text>
   <rect x="90" y="950" width="900" height="360" rx="34" fill="#15112b" opacity=".86"/>
-  <text x="540" y="1010" text-anchor="middle" font-family="${F}" font-size="40" fill="#fff4e6">쉿! 귤 까는 크리스마스 밤 랭킹</text>${list}
-  <text x="540" y="1290" text-anchor="middle" font-family="${F}" font-size="26" fill="#c9bfdc">내 최고 기록 ${best.toLocaleString()}점${me>=0?` · ${me+1}위`:''}</text></svg>`;
+  <text x="540" y="1010" text-anchor="middle" font-family="${F}" font-size="40" fill="#fff4e6">쉿! 귤 까는 크리스마스 밤 · 내 기록 TOP 5</text>${list}
+  <text x="540" y="1290" text-anchor="middle" font-family="${F}" font-size="26" fill="#c9bfdc">최고 기록 ${best.toLocaleString()}점 · 지금까지 ${(lastRank&&lastRank.rows||[]).length}판</text></svg>`;
   svg=svg.replace(/class="(ec|dlegs|sweat)"/g,'class="$1" display="none"');
-  openModal('랭킹 이미지','<p class="note">만드는 중…</p>','');
+  openModal('기록 이미지','<p class="note">만드는 중…</p>','');
   try{
     const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
     const c=document.createElement('canvas');c.width=1080;c.height=1350;c.getContext('2d').drawImage(img,0,0);
     imgURL=c.toDataURL('image/png');
   }catch(e){imgURL='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
-  openModal('랭킹 이미지',`<img id="imgPrev" alt="나와 강아지 사진 위에 랭킹이 적힌 이미지"><p class="note">저장 버튼이 안 되면 이미지를 길게 누르거나 우클릭해서 저장하세요.</p>`,`<button class="btn main" data-m="save" style="font-size:18px">이미지 저장</button><button class="btn" data-m="back">랭킹으로</button>`);
+  openModal('기록 이미지',`<img id="imgPrev" alt="나와 강아지 사진 위에 내 기록이 적힌 이미지"><p class="note">저장 버튼이 안 되면 이미지를 길게 누르거나 우클릭해서 저장하세요.</p>`,`<button class="btn main" data-m="save" style="font-size:18px">이미지 저장</button><button class="btn" data-m="back">내 기록으로</button>`);
   $('#imgPrev').src=imgURL;
 }
 async function saveImage(){
-  try{const a=document.createElement('a');a.href=imgURL;a.download='gyul-ranking.png';document.body.appendChild(a);a.click();a.remove();toast('저장했어요. 안 되면 이미지를 길게 눌러 저장해 주세요')}
+  try{const a=document.createElement('a');a.href=imgURL;a.download='gyul-my-record.png';document.body.appendChild(a);a.click();a.remove();toast('저장했어요. 안 되면 이미지를 길게 눌러 저장해 주세요')}
   catch(e){toast('이미지를 길게 눌러 저장해 주세요')}
 }
 }
