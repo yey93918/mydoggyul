@@ -40,6 +40,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--org2);outline-o
 .opt svg{width:100%;height:auto;max-height:120px;display:block}
 .opt small{display:block;font-family:"Gowun Dodum",sans-serif;font-size:13px;color:var(--mut);line-height:1.3;margin-top:2px}
 .opt[aria-pressed=true]{border-color:var(--org);background:#3a2b4f}
+.cust{display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.cust.on{display:block}
+.crow{margin-bottom:10px}.crow b{display:block;font-weight:400;font-size:14px;color:var(--mut);margin-bottom:6px;font-family:"Gowun Dodum",sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:#2b2350;border-radius:999px;padding:8px 13px;font-size:15px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--org);color:#2a1406}.sw{width:14px;height:14px;border-radius:50%;border:1px solid #0005;display:inline-block}
 label{display:block;font-size:14px;color:var(--mut);margin:4px 0}
 input[type=text]{width:100%;font:16px "Gowun Dodum",sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#15112b;color:var(--ink);margin-bottom:10px}
 .how{margin:0;padding-left:1.2em;color:var(--mut)}
@@ -54,7 +58,7 @@ input[type=text]{width:100%;font:16px "Gowun Dodum",sans-serif;padding:12px 14px
   <div class="hero">
     <div>
       <h1><span>크리스마스 밤의 잠입 작전</span>쉿! 귤 까먹는 겨울 밤</h1>
-      <p>따뜻한 이불과 영화, 귤 한 바구니와 귤이면 환장하는 우리 강아지.<br>자다가도 귤 까는 소리에 달려오는 우리 강아지, 애처로운 눈빛에 오늘 벌써 3조각을 줬어요.<br>영화 보면서 귤 더 까먹고 싶은데… 강아지 몰래 귤을 몇 개나 먹을 수 있을까요?</p>
+      <p>따뜻한 이불과 영화, 귤 한 바구니 그리고 포근하게 자고 있는 강아지와 함께하는 겨울밤.<br>자다가도 귤 까는 소리에 달려오는 우리 강아지.<br>애처로운 눈빛에 오늘 벌써 세 조각을 줬어요.<br>영화 보면서 귤 까먹고 싶은데… 강아지 몰래 귤을 몇 개나 먹을 수 있을까요?</p>
     </div>
     <svg id="heroArt" viewBox="0 0 360 220" aria-label="잠든 강아지와 귤 그림"></svg>
   </div>
@@ -77,6 +81,7 @@ input[type=text]{width:100%;font:16px "Gowun Dodum",sans-serif;padding:12px 14px
     <div class="box full">
       <h3>3. 내 강아지</h3>
       <div class="pick pick3" id="dogPick"></div>
+      <div class="cust" id="cust"></div>
     </div>
     <div class="box full">
       <h3>게임 방법</h3>
@@ -223,8 +228,8 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 
 /* ---------- 그림: 강아지 ---------- */
 const BREEDS={
-  bichon:{size:0.9,name:'하얀 비숑',desc:'동글동글 식탐 많은 솜뭉치',fur:'#fffdf8',sh:'#e9e1d4',legH:11},
-  poodle:{size:0.95,name:'갈색 푸들',desc:'복슬복슬 똑똑한 간장치킨',fur:'#a86a3c',sh:'#87522c',legH:16},
+  bichon:{size:0.9,name:'비숑',desc:'동글동글 식탐 많은 솜뭉치',fur:'#fffdf8',sh:'#e9e1d4',legH:11},
+  poodle:{size:0.95,name:'푸들',desc:'복슬복슬 똑똑한 간장치킨',fur:'#a86a3c',sh:'#87522c',legH:16},
   shiba:{size:0.9,name:'아기 시바',desc:'초록 스카프를 한 장난꾸러기',fur:'#d9954a',sh:'#b9773a',legH:12},
   maltese:{size:0.85,name:'말티즈',desc:'귀엽지만 귤 안 주면 물지도..',fur:'#fffefb',sh:'#ece6dc',legH:11,growl:true},
   pom:{size:0.82,name:'포메라니안',desc:'애교 많은 작은 털뭉치',fur:'#e3a35c',sh:'#c9853f',legH:10},
@@ -238,10 +243,47 @@ const BREEDS={
   frenchie:{size:0.95,name:'프렌치불독',paw:'#e9d3b0',desc:'코골이로 정체 들통나는 순둥이',fur:'#e9d3b0',sh:'#d4b88f',legH:9,er:4.8,ny:12},
   schnauzer:{size:0.95,name:'슈나우저',desc:'눈썹과 수염으로 귤 감시 중',fur:'#8e9299',sh:'#767a81',legH:12,er:3.8,paw:'#e4e4e2'},
   beagle:{size:1.0,name:'비글',desc:'코가 일하는 중, 귤은 못 숨겨',fur:'#c98a45',sh:'#a8692f',legH:11,paw:'#fff8ee'},
-  dachs:{size:0.95,name:'닥스훈트',desc:'짧은 다리 긴 허리 귤 사냥꾼',fur:'#2b211e',sh:'#1c1513',legH:7}
+  dachs:{size:0.95,name:'닥스훈트',desc:'짧은 다리 긴 허리 귤 사냥꾼',fur:'#2b211e',sh:'#1c1513',legH:7},
+  custom:{name:'내 강아지 만들기',desc:'털색·귀·털을 골라 꾸며요',fur:'#f3dcb6',sh:'#d9bd90',legH:11,size:.92}
 };
 function fluff(cx,cy,rx,ry,r,n,fill,ph=0){let s='';for(let i=0;i<n;i++){const a=i/n*Math.PI*2+ph;s+=`<circle cx="${(cx+Math.cos(a)*rx).toFixed(1)}" cy="${(cy+Math.sin(a)*ry).toFixed(1)}" r="${r}" fill="${fill}"/>`}return s+`<ellipse cx="${cx}" cy="${cy}" rx="${rx+r*.4}" ry="${ry+r*.4}" fill="${fill}"/>`}
-function dogSVG(t){
+const CCOL={white:['흰색','#fffdf8','#e9e1d4'],cream:['크림','#f3dcb6','#d9bd90'],tan:['황토','#d9954a','#b9773a'],brown:['갈색','#a86a3c','#87522c'],gray:['회색','#9a9ea6','#7d8189'],black:['검정','#2f2724','#1d1715'],spot:['점박이','#fffdf8','#2f2724'],patch:['얼룩','#fffdf8','#2f2724']};
+const CPAT={solid:'단색',white:'흰 얼굴·가슴',points:'눈썹 포인트'},CEAR={up:'쫑긋 귀',fold:'접힌 귀',drop:'늘어진 귀'},CCOAT={short:'짧은 털',fluffy:'복슬복슬',long:'긴 생머리'},CACC={none:'없음',scarf:'스카프',bell:'방울 목걸이'};
+function sanC(c){const d={color:'cream',pat:'white',ear:'fold',coat:'short',acc:'scarf'};if(!c||typeof c!=='object')return d;const r={};[['color',CCOL],['pat',CPAT],['ear',CEAR],['coat',CCOAT],['acc',CACC]].forEach(([k,o])=>{r[k]=Object.prototype.hasOwnProperty.call(o,c[k])?c[k]:d[k]});return r}
+function customSVG(o){
+  o=sanC(o);const f=CCOL[o.color][1],sh=CCOL[o.color][2],dark=o.color==='black'||o.color==='brown',wb=f==='#fffdf8';
+  const lt='#fff6e8',ac=dark?'#d6a15c':(o.color==='tan'?'#8a5a2c':'#b07a45'),K='#2f2724';
+  const pc=o.pat==='white'?lt:o.pat==='points'?ac:f;
+  let legs='';[-22,-9,9,22].forEach((x,i)=>legs+=`<rect x="${x-5}" y="-15" width="10" height="15" rx="5" fill="${i%3?sh:f}"/>`);
+  const tail=o.coat==='fluffy'?fluff(31,-34,4,4,7,6,f):o.coat==='long'?`<path d="M28,-28 q14,-12 6,-24 q9,9 9,20 q-6,8 -15,4Z" fill="${f}"/>`:`<path d="M29,-28 q14,-6 12,-22" stroke="${f}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  let body=o.coat==='fluffy'?fluff(0,-20,29,14,9,14,f):o.coat==='long'?`<path d="M-32,-18 Q-32,-36 0,-36 Q32,-36 32,-18 L33,-4 Q27,-8 22,-3 Q16,-8 11,-3 Q5,-8 0,-3 Q-5,-8 -11,-3 Q-16,-8 -22,-3 Q-27,-8 -33,-4Z" fill="${f}"/><path d="M-20,-9 V-24 M-8,-7 V-27 M8,-7 V-27 M20,-9 V-24" stroke="${wb?'#e9e1d4':sh}" stroke-width="1.3" stroke-linecap="round"/>`:`<ellipse cx="0" cy="-20" rx="31" ry="17" fill="${f}"/>`;
+  if(o.color==='spot')[[-18,-22,3.4],[-6,-30,2.8],[10,-25,3.6],[21,-17,3],[-23,-12,2.6],[5,-13,2.4]].forEach(([x,y,r])=>body+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${K}"/>`);
+  if(o.color==='patch')body+=`<path d="M6,-35 Q24,-40 29,-25 Q27,-13 14,-17 Q3,-21 6,-35Z" fill="${K}"/><path d="M-30,-20 Q-28,-30 -20,-28 Q-16,-20 -22,-12 Q-29,-12 -30,-20Z" fill="${K}"/>`;
+  if(o.pat==='white')body+=`<ellipse cx="0" cy="-17" rx="14" ry="12" fill="${lt}"/>`;
+  if(o.pat==='points')body+=`<ellipse cx="0" cy="-17" rx="12" ry="10" fill="${ac}"/>`;
+  const paws=`<g class="paws"><ellipse cx="-12" cy="-4" rx="8" ry="5" fill="${pc}"/><ellipse cx="12" cy="-4" rx="8" ry="5" fill="${pc}"/></g>`;
+  let hd='';
+  if(o.ear==='drop')hd+=o.coat==='fluffy'?fluff(-25,-42,4,10,7,7,sh)+fluff(25,-42,4,10,7,7,sh):o.coat==='long'?`<path d="M-17,-62 Q-32,-60 -31,-44 L-31,-30 Q-27,-26 -23,-30 Q-19,-26 -16,-30 L-14,-50Z" fill="${sh}"/><path d="M17,-62 Q32,-60 31,-44 L31,-30 Q27,-26 23,-30 Q19,-26 16,-30 L14,-50Z" fill="${sh}"/>`:`<ellipse cx="-23" cy="-46" rx="9" ry="16" fill="${sh}" transform="rotate(12 -23 -46)"/><ellipse cx="23" cy="-46" rx="9" ry="16" fill="${sh}" transform="rotate(-12 23 -46)"/>`;
+  if(o.ear==='up')hd+=`<path d="M-21,-61 Q-20,-85 -16,-86 Q-12,-85 -4,-70Z" fill="${f}"/><path d="M-17,-65 Q-17,-78 -15,-80 Q-12,-78 -8,-70Z" fill="#f2c0b2"/><path d="M21,-61 Q20,-85 16,-86 Q12,-85 4,-70Z" fill="${f}"/><path d="M17,-65 Q17,-78 15,-80 Q12,-78 8,-70Z" fill="#f2c0b2"/>`;
+  hd+=o.coat==='fluffy'?fluff(0,-52,20,18,10,14,f,.2):`<ellipse cx="0" cy="-53" rx="22" ry="20" fill="${f}"/>`;
+  if(o.ear==='fold')hd+=`<path d="M-20,-68 Q-30,-70 -31,-58 Q-27,-54 -19,-58Z" fill="${sh}"/><path d="M20,-68 Q30,-70 31,-58 Q27,-54 19,-58Z" fill="${sh}"/>`;
+  if(o.color==='spot')[[-15,-63,2.6],[13,-65,2.2],[18,-56,2],[-19,-55,2.2],[3,-70,1.8]].forEach(([x,y,r])=>hd+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${K}"/>`);
+  if(o.color==='patch')hd+=`<path d="M-21,-59 Q-19,-70 -7,-67 Q-1,-58 -5,-47 Q-14,-43 -20,-49Z" fill="${K}"/>`;
+  if(o.pat==='white')hd+=`<path d="M-3,-72 L3,-72 L8,-46 Q0,-40 -8,-46Z" fill="${lt}"/><ellipse cx="0" cy="-40" rx="12" ry="9" fill="${lt}"/>`;
+  if(o.pat==='points')hd+=`<circle cx="-10" cy="-60" r="3" fill="${ac}"/><circle cx="10" cy="-60" r="3" fill="${ac}"/><ellipse cx="0" cy="-40" rx="11" ry="8" fill="${ac}"/>`;
+  if(o.pat==='solid'&&o.coat!=='fluffy')hd+=`<ellipse cx="0" cy="-41" rx="11" ry="8" fill="${f}"/>`;
+  if(!wb)hd+=`<ellipse cx="-7" cy="-65" rx="8" ry="3.5" fill="#fff" opacity=".2"/>`;
+  if(o.color==='patch')hd+=`<circle cx="-10" cy="-50" r="6" fill="#5a4a43"/>`;
+  if(dark&&o.pat!=='white')hd+=`<circle cx="-10" cy="-50" r="6" fill="#5a4a43"/><circle cx="10" cy="-50" r="6" fill="#5a4a43"/>`;
+  const ey=-50;
+  hd+=`<g class="eo"><circle cx="-10" cy="${ey}" r="4.3" fill="#1c1412"/><circle cx="10" cy="${ey}" r="4.3" fill="#1c1412"/><circle cx="-8.6" cy="${ey-1.6}" r="1.3" fill="#fff"/><circle cx="11.4" cy="${ey-1.6}" r="1.3" fill="#fff"/></g><g class="ec"><path d="M-14,${ey} q4,3.5 8,0 M6,${ey} q4,3.5 8,0" stroke="${dark||o.color==='patch'?'#fff4e6':'#1c1412'}" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
+  hd+=`<ellipse cx="-15" cy="-43" rx="4" ry="2.4" fill="#ff9aa8" opacity=".55"/><ellipse cx="15" cy="-43" rx="4" ry="2.4" fill="#ff9aa8" opacity=".55"/><ellipse class="nose" cx="0" cy="-42" rx="4.4" ry="3.6" fill="#1c1412"/><path d="M-4,-37 q4,3 4,-1 q0,4 4,1" stroke="#1c1412" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  const neck=o.acc==='scarf'?`<path d="M-22,-34 Q0,-24 22,-34 L21,-27 Q0,-17 -21,-27Z" fill="#3e9a5c"/><path d="M4,-25 l10,13 l-14,-3 Z" fill="#2f7d49"/><circle cx="-8" cy="-29" r="1.6" fill="#bfe8c8"/><circle cx="8" cy="-29" r="1.6" fill="#bfe8c8"/>`:o.acc==='bell'?`<path d="M-20,-33 Q0,-25 20,-33" stroke="#d23b45" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="0" cy="-25" r="4.5" fill="#f2c94c"/><path d="M-3,-25 H3" stroke="#a37b16" stroke-width="1.2"/>`:'';
+  return `<g transform="scale(.92)" style="transform-box:view-box;transform-origin:0 0"><ellipse cx="0" cy="1" rx="38" ry="6" fill="#000" opacity=".22"/><g class="dinner"><g class="dlegs">${legs}</g><g class="dup">${tail}<g class="dbody">${body}</g>${paws}<g class="dhead">${hd}</g>${neck}</g></g></g>`;
+}
+function swatch(v){return v==='spot'?'radial-gradient(circle at 30% 35%,#2f2724 0 2px,transparent 2.5px),radial-gradient(circle at 70% 65%,#2f2724 0 2px,transparent 2.5px),#fffdf8':v==='patch'?'linear-gradient(135deg,#2f2724 0 45%,#fffdf8 45%)':CCOL[v][1]}
+function dogSVG(t,o){
+  if(t==='custom')return customSVG(o||cfg.custom);
   const B=BREEDS[t],f=B.fur,sh=B.sh,L=B.legH;
   let legs='';(t==='dachs'?[]:[-22,-9,9,22]).forEach((x,i)=>legs+=`<rect x="${x-5}" y="${-L-4}" width="10" height="${L+4}" rx="5" fill="${i%3?sh:f}"/>`);
   let tail,body,ears,head,face='',neck='';
@@ -392,11 +434,11 @@ function treeSVG(x,y,s){
   <path d="M-46,-40 Q0,-26 46,-52 M-38,-82 Q0,-68 38,-94 M-28,-122 Q0,-110 26,-132" stroke="#ffe7a0" stroke-width="2" fill="none" opacity=".7"/>${o}
   <path d="M0,-214 l5,11 12,1 -9,8 3,12 -11,-6 -11,6 3,-12 -9,-8 12,-1Z" fill="#ffd166"/></g>`;
 }
-function avatarG(g,b){g=g==='m'?'m':'f';b=BREEDS[b]?b:'bichon';return `<g transform="translate(-14,6) scale(.62)">${playerSVG(g,false)}</g><g class="dg awake" transform="translate(26,6) scale(.62)">${dogSVG(b)}</g>`}
+function avatarG(g,b,c){g=g==='m'?'m':'f';b=BREEDS[b]?b:'bichon';return `<g transform="translate(-14,6) scale(.62)">${playerSVG(g,false)}</g><g class="dg awake" transform="translate(26,6) scale(.62)">${dogSVG(b,b==='custom'?sanC(c):undefined)}</g>`}
 function orangeSVG(r){return `<circle r="${r}" fill="#ff8a1f"/><circle cx="${-r*.35}" cy="${-r*.35}" r="${r*.25}" fill="#ffc07a" opacity=".8"/><path d="M0,${-r} q4,-6 9,-5 q-3,5 -9,5" fill="#3e9a5c"/>`}
 
 /* ---------- 설정 화면 ---------- */
-const cfg=Object.assign({g:'f',nick:'',dogName:'',breed:'bichon'},store.get('gyul_cfg',{}));
+const cfg=Object.assign({g:'f',nick:'',dogName:'',breed:'bichon'},store.get('gyul_cfg',{}));cfg.custom=sanC(cfg.custom);
 if(!BREEDS[cfg.breed])cfg.breed='bichon';
 document.querySelectorAll('[data-av]').forEach(s=>s.innerHTML=playerSVG(s.dataset.av,false));
 $('#dogPick').innerHTML=Object.keys(BREEDS).map(k=>`<button class="opt" data-b="${k}" aria-pressed="false"><svg viewBox="-68 -114 136 124"><g class="dg awake">${dogSVG(k)}</g></svg>${BREEDS[k].name}<small>${BREEDS[k].desc}</small></button>`).join('');
@@ -415,10 +457,16 @@ function heroArt(){
 function syncSetup(){
   document.querySelectorAll('#genderPick .opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===cfg.g));
   document.querySelectorAll('#dogPick .opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===cfg.breed));
-  heroArt();
+  heroArt();renderCust();
 }
 $('#genderPick').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){cfg.g=b.dataset.g;syncSetup()}});
 $('#dogPick').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){cfg.breed=b.dataset.b;syncSetup()}});
+function renderCust(){const el=$('#cust'),on=cfg.breed==='custom';el.classList.toggle('on',on);
+  const card=document.querySelector('#dogPick [data-b=custom] g.dg');if(card)card.innerHTML=dogSVG('custom');
+  if(!on)return;
+  const row=(t,obj,k)=>`<div class="crow"><b>${t}</b><div class="chips">${Object.entries(obj).map(([v,l])=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${cfg.custom[k]===v}">${k==='color'?`<span class="sw" style="background:${swatch(v)}"></span>`:''}${Array.isArray(l)?l[0]:l}</button>`).join('')}</div></div>`;
+  el.innerHTML=row('털색',CCOL,'color')+row('무늬',CPAT,'pat')+row('귀 모양',CEAR,'ear')+row('털 느낌',CCOAT,'coat')+row('포인트',CACC,'acc');}
+$('#cust').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;cfg.custom[c.dataset.k]=c.dataset.v;renderCust();heroArt();store.set('gyul_cfg',cfg)});
 syncSetup();
 
 /* ---------- 소리 ---------- */
@@ -706,7 +754,7 @@ $('#startBtn').addEventListener('click',()=>{
 let DB=null,UID=null,lastAt=0;
 function localRank(){return store.get('gyul_hist',[])}
 async function submitScore(score,stage,gyul){
-  const row={nick:cfg.nick.slice(0,10),dogName:cfg.dogName.slice(0,8),breed:cfg.breed,g:cfg.g,score,stage,gyul,at:Date.now()};
+  const row={nick:cfg.nick.slice(0,10),dogName:cfg.dogName.slice(0,8),breed:cfg.breed,cust:cfg.breed==='custom'?{...cfg.custom}:null,g:cfg.g,score,stage,gyul,at:Date.now()};
   lastAt=row.at;const L=localRank();L.push(row);
   L.sort((a,b)=>b.score-a.score||b.at-a.at);store.set('gyul_hist',L.slice(0,200));
 }
@@ -716,7 +764,7 @@ let lastRank=null;
 async function openRank(){
   openModal('내 점수','<p class="note">불러오는 중…</p>','');
   const R=await fetchRank();lastRank=R;
-  const li=R.rows.length?R.rows.map((r,i)=>`<li class="${r.me?'me':''}"><span class="n">${i+1}</span><svg class="av" viewBox="-46 -86 100 92" aria-hidden="true">${avatarG(r.g,r.breed)}</svg><span><b>${esc(r.nick)}</b><small>${esc(r.dogName)} · ${dt(r.at)}</small></span><span class="s">${(r.score||0).toLocaleString()}점<small>귤 ${r.gyul||0}개 · ${r.stage}단계</small></span></li>`).join(''):'<li><span></span><span></span><span>아직 점수가 없어요. 한 판 해볼까요?</span><span></span></li>';
+  const li=R.rows.length?R.rows.map((r,i)=>`<li class="${r.me?'me':''}"><span class="n">${i+1}</span><svg class="av" viewBox="-46 -86 100 92" aria-hidden="true">${avatarG(r.g,r.breed,r.cust)}</svg><span><b>${esc(r.nick)}</b><small>${esc(r.dogName)} · ${dt(r.at)}</small></span><span class="s">${(r.score||0).toLocaleString()}점<small>귤 ${r.gyul||0}개 · ${r.stage}단계</small></span></li>`).join(''):'<li><span></span><span></span><span>아직 점수가 없어요. 한 판 해볼까요?</span><span></span></li>';
   openModal('내 점수',`<p class="note">한 판 할 때마다 점수가 쌓여요. 점수 높은 순서예요. (이 기기에만 저장돼요)</p><ol class="rk">${li}</ol>`,
    `<button class="btn grn" data-m="copyRank">점수 공유 (복사)</button><button class="btn main" data-m="img" style="font-size:18px">이미지로 저장</button><button class="btn" data-m="copyGame">게임 링크 복사</button>`);
 }
@@ -751,7 +799,7 @@ async function makeImage(){
   const me=(lastRank&&lastRank.rows||[]).findIndex(r=>r.me);
   const F='Jua,Apple SD Gothic Neo,Malgun Gothic,sans-serif';
   let bok='';for(let i=0;i<22;i++)bok+=`<circle cx="${(i*197)%1080}" cy="${80+(i*131)%700}" r="${14+(i*7)%30}" fill="${['#ffd166','#ff8a5c','#9fe0b0','#ffe6a8'][i%4]}" opacity="${.12+(i%4)*.06}"/>`;
-  const list=rows.map((r,i)=>`<text x="150" y="${1062+i*48}" font-family="${F}" font-size="34" fill="${i===0?'#ffd166':'#fff4e6'}">${i+1}</text><g transform="translate(232,${1068+i*48}) scale(.44)">${avatarG(r.g,r.breed)}</g><text x="270" y="${1062+i*48}" font-family="${F}" font-size="32" fill="#fff4e6">${dt(r.at)} · ${esc(r.dogName)}</text><text x="930" y="${1062+i*48}" text-anchor="end" font-family="${F}" font-size="32" fill="#ffb35c">${(r.score||0).toLocaleString()}점</text>`).join('')||`<text x="540" y="1110" text-anchor="middle" font-family="${F}" font-size="32" fill="#fff4e6">아직 점수가 없어요</text>`;
+  const list=rows.map((r,i)=>`<text x="150" y="${1062+i*48}" font-family="${F}" font-size="34" fill="${i===0?'#ffd166':'#fff4e6'}">${i+1}</text><g transform="translate(232,${1068+i*48}) scale(.44)">${avatarG(r.g,r.breed,r.cust)}</g><text x="270" y="${1062+i*48}" font-family="${F}" font-size="32" fill="#fff4e6">${dt(r.at)} · ${esc(r.dogName)}</text><text x="930" y="${1062+i*48}" text-anchor="end" font-family="${F}" font-size="32" fill="#ffb35c">${(r.score||0).toLocaleString()}점</text>`).join('')||`<text x="540" y="1110" text-anchor="middle" font-family="${F}" font-size="32" fill="#fff4e6">아직 점수가 없어요</text>`;
   let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><defs>
   <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d4e"/><stop offset=".6" stop-color="#6b2e38"/><stop offset="1" stop-color="#3b1d22"/></linearGradient>
   <radialGradient id="gTree"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".35"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient>
