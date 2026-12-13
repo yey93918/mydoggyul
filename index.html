@@ -122,6 +122,7 @@ input[type=text]{width:100%;font:16px "Gowun Dodum",sans-serif;padding:12px 14px
 .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-family:Jua,sans-serif;font-size:16px;white-space:nowrap}
 .chip em{font-style:normal;color:var(--org2)}
 .hud .sp{flex:1}
+.hudlogo{display:flex;justify-content:flex-end;align-items:center;min-height:44px;padding:0 6px}.hudlogo img{height:20px;width:auto;opacity:.9}
 .icon{background:var(--card);border:1px solid var(--line);border-radius:12px;width:44px;height:44px;font-size:15px}
 .stage{position:relative;aspect-ratio:8/5;border-radius:22px;overflow:hidden;border:2px solid #3b2a52;background:#2a1626;touch-action:none;user-select:none;-webkit-user-select:none}
 .stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -151,7 +152,7 @@ input[type=text]{width:100%;font:16px "Gowun Dodum",sans-serif;padding:12px 14px
     <span class="chip">먹은 귤 <em id="hTotal">0</em></span>
     <span class="chip">강아지 몫 <em id="hTreat">3</em>/3</span>
     <span class="chip">최고 <em id="hBest">0</em></span>
-    <span class="sp"></span>
+    <a class="sp hudlogo" href="https://www.instagram.com/tastynews/" target="_blank" rel="noopener" aria-label="인스타그램 tastynews"><img alt="tastynews"></a>
     <button class="icon" id="sndBtn" aria-label="소리 켜기/끄기">소리</button>
     <button class="icon" id="pauseBtn" aria-label="일시정지">II</button>
   </div>
@@ -526,6 +527,7 @@ const t=a.currentTime+.01,g=.55;smack(t,g);smack(t+.13+Math.random()*.03,g*.8);i
 let vibT=0;function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
 function syncSnd(){$('#sndBtn').textContent=soundOn?'소리':'음소거';$('#sndBtn').setAttribute('aria-pressed',soundOn)}
 $('#sndBtn').addEventListener('click',()=>{soundOn=!soundOn;store.set('gyul_snd',soundOn);syncSnd()});syncSnd();
+{const l=document.querySelector('.hero .logo'),h=document.querySelector('.hudlogo img');if(l&&h)h.src=l.src}
 
 /* ---------- 방 ---------- */
 const HOME=232,FLOOR=452,PX=652,BEDX=588,BEDY=318;
