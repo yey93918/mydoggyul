@@ -45,7 +45,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--org2);outline-o
 .cust{display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.cust.on{display:block}
 .crow{margin-bottom:10px}.crow b{display:block;font-weight:400;font-size:14px;color:var(--mut);margin-bottom:6px;font-family:"Gowun Dodum",sans-serif}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:#2b2350;border-radius:999px;padding:8px 13px;font-size:15px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
-.chip[aria-pressed=true]{background:var(--org);color:#2a1406}.sw{width:14px;height:14px;border-radius:50%;border:1px solid #0005;display:inline-block}
+.chip[aria-pressed=true]{background:var(--org);color:#2a1406}
+.cwrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
+.cprev{background:radial-gradient(circle at 50% 40%,#3b2f6e,#2b2350 70%);border-radius:18px;padding:12px 10px;text-align:center;position:sticky;top:10px}
+.cprev svg{width:100%;height:auto;display:block;max-height:240px}.cprev b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:20px;margin-top:4px}.cprev small{color:var(--mut);font-size:13px}
+@media(max-width:600px){.cwrap{grid-template-columns:1fr}.cprev{top:0;z-index:2;box-shadow:0 6px 14px #0007}.cprev svg{max-height:150px}}.sw{width:14px;height:14px;border-radius:50%;border:1px solid #0005;display:inline-block}
 label{display:block;font-size:14px;color:var(--mut);margin:4px 0}
 input[type=text]{width:100%;font:16px "Gowun Dodum",sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#15112b;color:var(--ink);margin-bottom:10px}
 .how{margin:0;padding-left:1.2em;color:var(--mut)}
@@ -447,6 +451,7 @@ if(!BREEDS[cfg.breed])cfg.breed='bichon';
 document.querySelectorAll('[data-av]').forEach(s=>s.innerHTML=playerSVG(s.dataset.av,false));
 $('#dogPick').innerHTML=Object.keys(BREEDS).map(k=>`<button class="opt" data-b="${k}" aria-pressed="false"><svg viewBox="-68 -114 136 124"><g class="dg awake">${dogSVG(k)}</g></svg>${BREEDS[k].name}<small>${BREEDS[k].desc}</small></button>`).join('');
 $('#nick').value=cfg.nick;$('#dogName').value=cfg.dogName;
+$('#dogName').addEventListener('input',()=>{const n=document.getElementById('cprevName');if(n)n.textContent=$('#dogName').value.trim()||'우리 강아지'});
 function heroArt(){
   let snow='';for(let i=0;i<26;i++)snow+=`<circle cx="${(i*37)%360}" cy="${(i*53)%150}" r="${1+(i%3)*.7}" fill="#fff" opacity=".7"/>`;
   $('#heroArt').innerHTML=`<defs><radialGradient id="hg"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient></defs>
@@ -469,7 +474,8 @@ function renderCust(){const el=$('#cust'),on=cfg.breed==='custom';el.classList.t
   const card=document.querySelector('#dogPick [data-b=custom] g.dg');if(card)card.innerHTML=dogSVG('custom');
   if(!on)return;
   const row=(t,obj,k)=>`<div class="crow"><b>${t}</b><div class="chips">${Object.entries(obj).map(([v,l])=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${cfg.custom[k]===v}">${k==='color'?`<span class="sw" style="background:${swatch(v)}"></span>`:''}${Array.isArray(l)?l[0]:l}</button>`).join('')}</div></div>`;
-  el.innerHTML=row('털색',CCOL,'color')+row('무늬',CPAT,'pat')+row('귀 모양',CEAR,'ear')+row('털 느낌',CCOAT,'coat')+row('포인트',CACC,'acc');}
+  el.innerHTML=`<div class="cwrap"><div class="cprev"><svg viewBox="-70 -112 140 126" aria-label="내 강아지 미리보기"><ellipse cx="0" cy="2" rx="60" ry="10" fill="#3a2f63"/><g class="dg awake" transform="scale(1.08)">${dogSVG('custom')}</g></svg><b id="cprevName"></b><small>미리보기</small></div><div class="copts">${row('털색',CCOL,'color')+row('무늬',CPAT,'pat')+row('귀 모양',CEAR,'ear')+row('털 느낌',CCOAT,'coat')+row('포인트',CACC,'acc')}</div></div>`;
+  $('#cprevName').textContent=($('#dogName').value.trim()||'우리 강아지');}
 $('#cust').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;cfg.custom[c.dataset.k]=c.dataset.v;renderCust();heroArt();store.set('gyul_cfg',cfg)});
 syncSetup();
 
